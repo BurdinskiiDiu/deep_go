@@ -15,12 +15,11 @@ func ToLittleEndian(number uint32) uint32 {
 	bt2 := byte((number >> 16) & 0xFF)
 	bt3 := byte((number >> 24) & 0xFF)
 
-	rslt := uint32(bt0) | (uint32(bt1) << 8) | (uint32(bt2) << 16) | (uint32(bt3) << 24)
 	if !isLittleEndian() {
-		rslt = uint32(bt3) | (uint32(bt2) << 8) | (uint32(bt1) << 16) | (uint32(bt0) << 24)
+		return uint32(bt3) | (uint32(bt2) << 8) | (uint32(bt1) << 16) | (uint32(bt0) << 24)
 	}
 
-	return rslt // need to implement
+	return uint32(bt0) | (uint32(bt1) << 8) | (uint32(bt2) << 16) | (uint32(bt3) << 24)
 }
 
 func isLittleEndian() bool {
