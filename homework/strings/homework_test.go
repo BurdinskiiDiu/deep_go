@@ -15,23 +15,54 @@ type COWBuffer struct {
 }
 
 func NewCOWBuffer(data []byte) COWBuffer {
-	return COWBuffer{} // need to implement
+	cB := COWBuffer{
+		data: data,
+		refs: new(int),
+	} // need to implement
+	*cB.refs = 1
+	return cB
 }
 
 func (b *COWBuffer) Clone() COWBuffer {
-	return COWBuffer{} // need to implement
+	*b.refs++
+	return COWBuffer{
+		data: b.data,
+		refs: b.refs,
+	} // need to implement
 }
 
 func (b *COWBuffer) Close() {
+	if *b.refs == 0 {
+		return
+	}
+
+	*b.refs--
+	newB := make([]byte, len(b.data))
+	*b = NewCOWBuffer(newB)
 	// need to implement
 }
 
 func (b *COWBuffer) Update(index int, value byte) bool {
-	return false // need to implement
+	if index < 0 || index >= len(b.data) {
+		return false
+	}
+
+	if *b.refs == 1 {
+		b.data[index] = value
+		return true
+	}
+
+	*b.refs--
+	newB := make([]byte, len(b.data))
+	copy(newB, b.data)
+	newB[index] = value
+	*b = NewCOWBuffer(newB)
+
+	return true // need to implement
 }
 
 func (b *COWBuffer) String() string {
-	return "" // need to implement
+	return unsafe.String(unsafe.SliceData(b.data), len(b.data)) // need to implement
 }
 
 func TestCOWBuffer(t *testing.T) {
