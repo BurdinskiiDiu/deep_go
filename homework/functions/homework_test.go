@@ -8,18 +8,41 @@ import (
 )
 
 func Map(data []int, action func(int) int) []int {
+	if len(data) == 0 {
+		return data
+	}
+	result := make([]int, 0, len(data))
+
+	for _, v := range data {
+		result = append(result, action(v))
+	}
 	// need to implement
-	return nil
+	return result
 }
 
 func Filter(data []int, action func(int) bool) []int {
 	// need to implement
-	return nil
+	if len(data) == 0 {
+		return data
+	}
+	result := make([]int, 0, len(data))
+
+	for _, v := range data {
+		if action(v) {
+			result = append(result, v)
+		}
+	}
+
+	return result
 }
 
 func Reduce(data []int, initial int, action func(int, int) int) int {
 	// need to implement
-	return 0
+	for _, v := range data {
+		initial = action(initial, v)
+	}
+
+	return initial
 }
 
 func TestMap(t *testing.T) {
